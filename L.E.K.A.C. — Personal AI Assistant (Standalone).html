@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>L.E.K.A.C. — Your Personal AI Assistant</title>
+  <!-- Google Fonts: Noto Sans Thai & Orbitron -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            orbitron: ['"Orbitron"', 'sans-serif'],
+          },
+          colors: {
+            darkBg: '#0D0F14',
+            darkCard: '#161922',
+            darkSurface: '#1E222E',
+            lightBg: '#F4F6F8',
+            emeraldBrand: '#156F48',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-orbitron {
+      font-family: 'Orbitron', sans-serif;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    /* Glowing accent strips for Dark Mode */
+    .dark .glow-orange {
+      box-shadow: 0 0 24px -6px rgba(255, 181, 71, 0.28);
+      border-left: 4px solid #FFB547;
+    }
+    .dark .glow-red {
+      box-shadow: 0 0 24px -6px rgba(255, 91, 103, 0.32);
+      border-left: 4px solid #FF5B67;
+    }
+    .dark .glow-blue {
+      box-shadow: 0 0 24px -6px rgba(40, 123, 255, 0.28);
+      border-left: 4px solid #287BFF;
+    }
+    .dark .glow-purple {
+      box-shadow: 0 0 24px -6px rgba(167, 139, 250, 0.28);
+      border-left: 4px solid #A78BFA;
+    }
+    .dark .glow-green {
+      box-shadow: 0 0 24px -6px rgba(53, 201, 139, 0.28);
+      border-left: 4px solid #35C98B;
+    }
+    /* Smooth transitions */
+    .tab-fade {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tab-fade { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-[#F4F6F8] text-slate-900 dark:bg-[#0D0F14] dark:text-[#EAF0FA] min-h-screen transition-colors duration-300 overflow-x-hidden">
+
+  <!-- MATHEMATICAL ANIMATED BACKGROUND CANVAS -->
+  <canvas id="math-bg-canvas" class="fixed inset-0 pointer-events-none z-0" aria-hidden="true"></canvas>
+
+  <!-- APP SHELL -->
+  <div class="relative z-10 flex flex-col md:flex-row min-h-screen">
+
+    <!-- DESKTOP LEFT SIDEBAR -->
+    <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 z-30 bg-white/95 dark:bg-[#161922]/95 border-r border-slate-200 dark:border-slate-800/80 backdrop-blur-md">
+      <div class="p-6 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-[#156F48] dark:bg-gradient-to-br dark:from-[#287BFF] dark:to-[#35D6F2] flex items-center justify-center shadow-md">
+          <span class="font-orbitron text-white font-bold text-base">L</span>
+        </div>
+        <div>
+          <div class="font-orbitron font-bold text-lg tracking-wider leading-none">L.E.K.A.C.</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Personal AI Assistant</div>
+        </div>
+      </div>
+
+      <nav id="desktop-nav" class="flex-1 px-3 space-y-1.5 mt-2"></nav>
+
+      <div class="p-4 space-y-2.5 border-t border-slate-200 dark:border-slate-800/80">
+        <button onclick="openLineModal()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-[#06C755] hover:bg-[#05B34C] text-white text-xs font-bold shadow-sm transition-colors">
+          <span>💬</span>
+          <span data-i18n="sendLineBtn">ส่งสรุปสัปดาห์นี้เข้า LINE</span>
+        </button>
+        <button onclick="openAiDrawer()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#1E222E] hover:opacity-90 transition-all text-left">
+          <span class="text-base">✨</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate font-orbitron">L.E.K.A.C. AI</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">วิเคราะห์ • จัดลำดับ • เพิ่มงาน</div>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <div class="flex-1 md:pl-64 flex flex-col min-h-screen pb-24 md:pb-10">
+
+      <!-- STICKY HEADER -->
+      <header class="sticky top-0 z-20 backdrop-blur-md bg-[#F4F6F8]/85 dark:bg-[#0D0F14]/85 border-b border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-6 lg:px-8 py-3.5">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="md:hidden w-9 h-9 rounded-2xl bg-[#156F48] dark:bg-gradient-to-br dark:from-[#287BFF] dark:to-[#35D6F2] flex items-center justify-center shrink-0 shadow-sm">
+              <span class="font-orbitron text-white font-bold text-sm">L</span>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-orbitron font-bold text-base sm:text-lg tracking-wider">L.E.K.A.C.</span>
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#156F48]/10 text-[#156F48] dark:bg-[#35D6F2]/15 dark:text-[#35D6F2]">
+                  Think Less. Focus More.
+                </span>
+              </div>
+              <p id="header-date-greeting" class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5"></p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="toggleTheme()" id="theme-toggle-btn" title="สลับโหมดมืด/สว่าง" class="p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#161922] hover:scale-105 transition-transform text-sm">
+              ☀️
+            </button>
+            <button onclick="openLineModal()" title="ส่งสรุปงานเข้า LINE" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-[#06C755] hover:bg-[#05B34C] text-white text-xs font-bold shadow-sm transition-colors">
+              <span>💬</span>
+              <span class="hidden sm:inline">ส่งสรุป LINE</span>
+            </button>
+            <button onclick="openSettingsModal()" title="ตั้งค่า" class="p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#161922] hover:scale-105 transition-transform text-sm">
+              ⚙️
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN DYNAMIC VIEWPORT -->
+      <main id="app-main" class="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-5xl w-full mx-auto tab-fade"></main>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 backdrop-blur-md bg-white/95 dark:bg-[#161922]/95 border-t border-slate-200 dark:border-slate-800 px-2 py-2 flex items-center justify-around"></nav>
+
+  <!-- FLOATING AI ASSISTANT BUTTON -->
+  <button onclick="openAiDrawer()" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-30 flex items-center gap-2 px-4 py-3 rounded-full shadow-xl border border-[#156F48] dark:border-[#35D6F2]/50 bg-[#156F48] dark:bg-[#161922] text-white hover:scale-105 transition-transform">
+    <span>✨</span>
+    <span class="text-xs font-bold font-orbitron">L.E.K.A.C. AI</span>
+  </button>
+
+  <!-- MODAL CONTAINER (Dynamic Modals & Drawers) -->
+  <div id="modal-root"></div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-2">
+    <div id="toast-box" class="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-[#1E222E] border border-slate-700 text-white text-xs font-bold shadow-2xl flex items-center gap-2">
+      <span class="text-[#35C98B]">✓</span>
+      <span id="toast-message"></span>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT APPLICATION LOGIC (100% SELF-CONTAINED VANILLA JS)
+       ======================================================================== -->
+  <script>
+    // ========================================================================
+    // 1. CONSTANTS & INITIAL SEED DATA (20 Dec 2026 / 20 ธ.ค. 2569)
+    // ========================================================================
+    const STORAGE_KEY = 'lekac_standalone_v1';
+    const CURRENT_DATE_STR = '2026-12-20';
+
+    const TASK_STATUSES = ['Inbox', 'Not Started', 'In Progress', 'On Hold', 'Completed', 'Cancelled'];
+    const TASK_PRIORITIES = ['Urgent', 'High', 'Medium', 'Low'];
+
+    const STATUS_LABELS = {
+      th: { Inbox: 'กล่องขาเข้า', 'Not Started': 'ยังไม่เริ่ม', 'In Progress': 'กำลังทำ', 'On Hold': 'พักไว้', Completed: 'เสร็จสิ้น', Cancelled: 'ยกเลิก' },
+      en: { Inbox: 'Inbox', 'Not Started': 'Not Started', 'In Progress': 'In Progress', 'On Hold': 'On Hold', Completed: 'Completed', Cancelled: 'Cancelled' }
+    };
+
+    const PRIORITY_LABELS = {
+      th: { Urgent: 'เร่งด่วนมาก', High: 'สำคัญมาก', Medium: 'ปานกลาง', Low: 'ทั่วไป' },
+      en: { Urgent: 'Urgent', High: 'High', Medium: 'Medium', Low: 'Low' }
+    };
+
+    const THAI_MONTHS_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const THAI_MONTHS_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    const THAI_DAYS_FULL = ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'];
+    const THAI_DAYS_SHORT = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+    const EN_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const EN_DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    function getDefaultState() {
+      return {
+        projects: [
+          { id: 'proj-a', name: 'White Teen Camp', description: 'โครงการค่ายเยาวชน White Teen Camp วางแผน งบประมาณ และทีมงาน', color: '#287BFF', archived: false },
+          { id: 'proj-b', name: 'Stand Up Camp', description: 'กิจกรรมค่าย Stand Up Camp และงานวิชาการออนไลน์ (วันจัดค่ายยังไม่ยืนยัน)', color: '#35D6F2', archived: false },
+          { id: 'proj-c', name: 'School and Academic Work', description: 'งานเรียน งานกลุ่ม งานเดี่ยว การสอบ การเก็บข้อมูล และการติวน้อง', color: '#35C98B', archived: false },
+          { id: 'proj-d', name: 'Student Council Handover', description: 'การส่งมอบงานสภานักเรียน เอกสาร และการอบรมรุ่นน้อง', color: '#FFB547', archived: false },
+          { id: 'proj-e', name: 'Competitions', description: 'การเตรียมตัวและเข้าร่วมการแข่งขันทางวิชาการ', color: '#A78BFA', archived: false },
+          { id: 'proj-f', name: 'University Applications and Examinations', description: 'พอร์ตโฟลิโอและการสอบเข้ามหาวิทยาลัย (TGAT, TPAT3, A-Level)', color: '#F472B6', archived: false },
+          { id: 'proj-g', name: 'Personal Tasks', description: 'ภารกิจส่วนตัว สุขภาพ และการพัฒนา L.E.K.A.C.', color: '#38BDF8', archived: false },
+        ],
+        tasks: [
+          // Project A: White Teen Camp
+          { id: 'task-a1', title: 'กำหนดหัวข้อค่าย', description: 'สรุปหัวข้อหลักของค่าย White Teen Camp', status: 'Not Started', priority: 'High', deadline: null, estimatedDuration: '60 นาที', projectId: 'proj-a', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-a2', title: 'พัฒนาคอนเซปต์ค่าย', description: 'ออกแบบแนวคิดและโครงสร้างกิจกรรม', status: 'Not Started', priority: 'High', deadline: null, estimatedDuration: '90 นาที', projectId: 'proj-a', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-a3', title: 'จัดทำงบประมาณ', description: 'ประมาณการรายรับ-รายจ่ายของค่าย', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '60 นาที', projectId: 'proj-a', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-a4', title: 'จัดทำโครงการ (Proposal)', description: 'เขียนเอกสารโครงการเพื่อขออนุมัติ', status: 'Not Started', priority: 'High', deadline: null, estimatedDuration: '120 นาที', projectId: 'proj-a', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-a5', title: 'จัดทำหนังสือขอความอนุเคราะห์', description: 'ร่างหนังสือขอความอนุเคราะห์ผู้สนับสนุน', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '45 นาที', projectId: 'proj-a', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-a6', title: 'ประชุมทีมหลัก White Teen Camp', description: 'บันทึกเดิม: 16 ธ.ค. 2569 (ยังไม่ยืนยันสถานะ)', status: 'Inbox', priority: 'Medium', deadline: null, estimatedDuration: '60 นาที', projectId: 'proj-a', checklist: [], needsReview: true, historicalNote: '16 ธ.ค. 2569 — กรุณายืนยันว่าเสร็จแล้วหรือเลื่อน' },
+          { id: 'task-a7', title: 'ประสานงานทีมหญิงเพื่อสรุปคอนเซปต์', description: 'บันทึกเดิม: 18 ธ.ค. 2569 (ยังไม่ยืนยันสถานะ)', status: 'Inbox', priority: 'Medium', deadline: null, estimatedDuration: '60 นาที', projectId: 'proj-a', checklist: [], needsReview: true, historicalNote: '18 ธ.ค. 2569 — กรุณายืนยันสถานะปัจจุบัน' },
+          { id: 'task-a8', title: 'รับสมัครสตาฟค่าย', description: 'เปิดรับสมัครและคัดเลือกสตาฟค่าย', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '45 นาที', projectId: 'proj-a', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-a9', title: 'จัดการเรื่องบริจาค', description: 'วางระบบรับบริจาคและติดตามยอด', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '45 นาที', projectId: 'proj-a', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-a10', title: 'หาและประสานงานทีมถ่ายภาพ', description: 'ติดต่อและนัดหมายทีมช่างภาพ', status: 'Not Started', priority: 'Low', deadline: null, estimatedDuration: '30 นาที', projectId: 'proj-a', checklist: [], needsReview: false, historicalNote: '' },
+
+          // Project B: Stand Up Camp
+          { id: 'task-b1', title: 'เตรียมโพสต์ Facebook วิชาการประจำสัปดาห์', description: 'จัดทำเนื้อหาสำหรับเพจ Stand Up Camp', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '60 นาที', projectId: 'proj-b', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-b2', title: 'จัดตารางอิหม่าม', description: 'วางตารางผู้รับผิดชอบหน้าที่อิหม่าม', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '30 นาที', projectId: 'proj-b', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-b3', title: 'จัดตารางอะมัต', description: 'วางตารางผู้รับผิดชอบอะมัต', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '30 นาที', projectId: 'proj-b', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-b4', title: 'จัดตารางนะซีฮัต', description: 'วางตารางช่วงนะซีฮัต', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '30 นาที', projectId: 'proj-b', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-b5', title: 'จัดอบรมฮาลาเกาะฮ์', description: 'เตรียมเนื้อหาและประสานงานการอบรม', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '60 นาที', projectId: 'proj-b', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-b6', title: 'เตรียมงานค่าย Stand Up Camp', description: 'เคยระบุวันที่ 31–1–2–3 แต่ยังไม่ยืนยันเดือน/ปี ห้ามสร้างนัดในปฏิทินจนกว่าจะยืนยัน', status: 'Inbox', priority: 'High', deadline: null, estimatedDuration: '120 นาที', projectId: 'proj-b', checklist: [], needsReview: true, historicalNote: 'วันที่ 31–1–2–3 ยังไม่ยืนยันเดือน/ปี' },
+
+          // Project C: School & Academic
+          { id: 'task-c1', title: 'จัดการงานกลุ่ม', description: 'ติดตามและแบ่งหน้าที่งานกลุ่ม', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '60 นาที', projectId: 'proj-c', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-c2', title: 'จัดการงานเดี่ยว', description: 'วางแผนทำงานเดี่ยวและการบ้าน', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '60 นาที', projectId: 'proj-c', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-c3', title: 'เตรียมสอบ', description: 'ทบทวนเนื้อหาและวางแผนอ่านหนังสือสอบ', status: 'Not Started', priority: 'High', deadline: null, estimatedDuration: '120 นาที', projectId: 'proj-c', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-c4', title: 'เตรียมพรีเซนต์งาน', description: 'จัดทำสไลด์และซ้อมนำเสนอ', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '60 นาที', projectId: 'proj-c', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-c5', title: 'เก็บข้อมูลภาคสนาม', description: 'ลงพื้นที่เก็บข้อมูลสำหรับโครงงาน', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '120 นาที', projectId: 'proj-c', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-c6', title: 'ติวน้องสัปดาห์ละ 1 ครั้ง', description: 'เตรียมเนื้อหาและนัดหมายติวน้อง', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '90 นาที', projectId: 'proj-c', checklist: [], needsReview: false, historicalNote: '' },
+
+          // Project D: Student Council Handover
+          { id: 'task-d1', title: 'ส่งมอบหน้าที่ให้รุ่นน้อง', description: 'ดำเนินการส่งมอบภาระงานสภานักเรียน', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '60 นาที', projectId: 'proj-d', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-d2', title: 'จัดทำเอกสารส่งมอบงาน', description: 'รวบรวมคู่มือและไฟล์สำคัญ', status: 'Not Started', priority: 'High', deadline: null, estimatedDuration: '90 นาที', projectId: 'proj-d', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-d3', title: 'อบรมรุ่นน้อง', description: 'จัดช่วงอบรมแนวทางการทำงาน', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '90 นาที', projectId: 'proj-d', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-d4', title: 'ถ่ายทอดความรู้และขั้นตอนการทำงาน', description: 'สรุป Workflow กิจกรรมโรงเรียน', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '60 นาที', projectId: 'proj-d', checklist: [], needsReview: false, historicalNote: '' },
+
+          // Project E: Competitions (Merged MFU competition into 1 record)
+          { id: 'task-e1', title: 'เตรียมแข่งขันคณิตศาสตร์ จ.สตูล', description: 'ฝึกทำโจทย์เตรียมแข่งคณิตศาสตร์ (ยังไม่ทราบวันแข่ง)', status: 'Not Started', priority: 'High', deadline: null, estimatedDuration: '120 นาที', projectId: 'proj-e', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-e2', title: 'การแข่งขันอิสลามศึกษาที่ มฟล. (MFU)', description: 'รวมรายการซ้ำจากรายการแข่งขันและตารางประวัติเดิม (17 ธ.ค. 2569 ช่วงเย็น)', status: 'Inbox', priority: 'Medium', deadline: null, estimatedDuration: '180 นาที', projectId: 'proj-e', checklist: [], needsReview: true, historicalNote: '17 ธ.ค. 2569 ช่วงเย็น (รวมรายการซ้ำแล้ว)' },
+
+          // Project F: University Applications
+          { id: 'task-f1', title: 'ทำพอร์ตโฟลิโอ ม.สงขลานครินทร์ หาดใหญ่ (ม.อ.)', description: 'รวบรวมผลงานและจัดหน้าพอร์ตโฟลิโอ', status: 'In Progress', priority: 'High', deadline: null, estimatedDuration: '180 นาที', projectId: 'proj-f', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-f2', title: 'ทำพอร์ตโฟลิโอ ม.เกษตรศาสตร์', description: 'จัดเตรียมพอร์ตโฟลิโอ ม.เกษตรศาสตร์', status: 'Not Started', priority: 'High', deadline: null, estimatedDuration: '180 นาที', projectId: 'proj-f', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-f3', title: 'ทำพอร์ตโฟลิโอ สจล. (KMITL)', description: 'จัดเตรียมพอร์ตโฟลิโอและโครงงาน สจล.', status: 'Not Started', priority: 'High', deadline: null, estimatedDuration: '180 นาที', projectId: 'proj-f', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-f4', title: 'เตรียมสอบ TGAT', description: 'ฝึกทำข้อสอบเก่า TGAT1-3', status: 'Not Started', priority: 'High', deadline: null, estimatedDuration: '120 นาที', projectId: 'proj-f', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-f5', title: 'เตรียมสอบ TPAT3', description: 'ทบทวนความถนัดด้านวิทย์-เทคโนฯ-วิศวะ', status: 'Not Started', priority: 'High', deadline: null, estimatedDuration: '120 นาที', projectId: 'proj-f', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-f6', title: 'เตรียมสอบ A-Level', description: 'วางแผนอ่านหนังสือและทำข้อสอบ A-Level', status: 'Not Started', priority: 'High', deadline: null, estimatedDuration: '120 นาที', projectId: 'proj-f', checklist: [], needsReview: false, historicalNote: '' },
+
+          // Project G: Personal Tasks
+          { id: 'task-g1', title: 'เตรียมตัวรับเดือนรอมฎอน', description: 'วางแผนเป้าหมายด้านศาสนกิจและสุขภาพ', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '45 นาที', projectId: 'proj-g', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-g2', title: 'ตัดแว่นตาใหม่', description: 'วัดสายตาและเลือกกรอบแว่นใหม่', status: 'Not Started', priority: 'Medium', deadline: null, estimatedDuration: '60 นาที', projectId: 'proj-g', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-g3', title: 'นัดตรวจสุขภาพจิต', description: 'ติดต่อนัดหมายดูแลสุขภาพจิต', status: 'Not Started', priority: 'High', deadline: null, estimatedDuration: '60 นาที', projectId: 'proj-g', checklist: [], needsReview: false, historicalNote: '' },
+          { id: 'task-g4', title: 'พัฒนาระบบ L.E.K.A.C. ต่อเนื่อง', description: 'ปรับปรุงแดชบอร์ด ปฏิทิน และระบบสรุปงานเข้า LINE', status: 'In Progress', priority: 'High', deadline: null, estimatedDuration: '120 นาที', projectId: 'proj-g', checklist: [{ id: 'c1', text: 'อัปโหลดขึ้นเว็บและปักหมุดบนมือถือ', done: true }, { id: 'c2', text: 'ยืนยันรายการประวัติ 9 รายการ', done: false }], needsReview: false, historicalNote: '' },
+
+          // Historical Dec 2026 Activities (needsReview: true)
+          { id: 'task-h1', title: 'สำรวจอาคารก่อนทำความสะอาด', description: 'บันทึกกิจกรรมเดิมวันที่ 17 ธ.ค. 2569', status: 'Inbox', priority: 'Low', deadline: null, estimatedDuration: '45 นาที', projectId: null, checklist: [], needsReview: true, historicalNote: '17 ธ.ค. 2569 — กรุณายืนยันสถานะ' },
+          { id: 'task-h2', title: 'เตรียมและทำความสะอาดสถานที่สอบเข้า', description: 'บันทึกกิจกรรมเดิมวันที่ 18 ธ.ค. 2569 ช่วงบ่าย', status: 'Inbox', priority: 'Medium', deadline: null, estimatedDuration: '120 นาที', projectId: null, checklist: [], needsReview: true, historicalNote: '18 ธ.ค. 2569 ช่วงบ่าย' },
+          { id: 'task-h3', title: 'ช่วยต้อนรับผู้ปกครองช่วงสอบเข้า', description: 'บันทึกกิจกรรมเดิมวันที่ 19 ธ.ค. 2569 ช่วงบ่าย', status: 'Inbox', priority: 'Medium', deadline: null, estimatedDuration: '120 นาที', projectId: null, checklist: [], needsReview: true, historicalNote: '19 ธ.ค. 2569 ช่วงบ่าย' },
+          { id: 'task-h4', title: 'ประสานงานวิดีโอสรุปภาพบรรยากาศการสอบ', description: 'บันทึกกิจกรรมเดิมวันที่ 19 ธ.ค. 2569', status: 'Inbox', priority: 'Medium', deadline: null, estimatedDuration: '45 นาที', projectId: null, checklist: [], needsReview: true, historicalNote: '19 ธ.ค. 2569' },
+          { id: 'task-h5', title: 'ตัดต่อวิดีโอสรุปภาพบรรยากาศการสอบ', description: 'เดิมคาดว่าเสร็จภายใน 1–2 วันหลังสอบ (20–21 ธ.ค. 2569)', status: 'Inbox', priority: 'High', deadline: null, estimatedDuration: '120 นาที', projectId: null, checklist: [], needsReview: true, historicalNote: '20–21 ธ.ค. 2569 — ยืนยันกำหนดส่งที่แน่นอน' },
+        ],
+        events: [
+          { id: 'evt-1', title: 'ทบทวนแผนงานประจำสัปดาห์กับ L.E.K.A.C.', date: '2026-12-20', startTime: '10:00', endTime: '10:45', notes: 'ตรวจสอบรายการประวัติและจัดลำดับงาน' }
+        ],
+        reminders: [
+          { id: 'rem-1', title: 'แจ้งเตือน: ยืนยันรายการประวัติ 9 รายการ', date: '2026-12-20', time: '09:30', dismissed: false }
+        ],
+        settings: {
+          language: 'th',
+          theme: 'dark',
+          era: 'BE',
+          timeFormat: '24h',
+          mathBg: true,
+          streak: 5
+        },
+        auditLogs: [
+          { id: 'log-1', time: '20 ธ.ค. 2569 07:00', actor: 'System', level: 'L1', detail: 'นำเข้าข้อมูลตั้งต้น 7 โปรเจกต์ และตั้งสถานะรอตรวจสอบสำหรับบันทึกประวัติ 9 รายการ' }
+        ]
+      };
+    }
+
+    // ========================================================================
+    // 2. STATE MANAGEMENT & PERSISTENCE (localStorage)
+    // ========================================================================
+    let state = loadState();
+    let ui = {
+      activeTab: 'home', // home | tasks | calendar | projects
+      taskView: 'list', // list | kanban
+      taskSearch: '',
+      taskFilterStatus: 'ALL',
+      taskFilterPriority: 'ALL',
+      taskFilterProject: 'ALL',
+      calMode: 'monthly', // monthly | daily
+      calYear: 2026,
+      calMonth: 12,
+      calSelectedDate: CURRENT_DATE_STR,
+      showArchivedProjects: false,
+      aiMessages: [
+        { id: 'm1', role: 'ai', text: 'สวัสดีครับ ผม L.E.K.A.C. พร้อมช่วยสรุปงานค้าง จัดลำดับความสำคัญ หรือเพิ่มงานใหม่ให้คุณแล้วครับ ลองกดปุ่มคำสั่งด่วนด้านบน หรือพิมพ์บอกได้เลย' }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...getDefaultState(), ...parsed, settings: { ...getDefaultState().settings, ...(parsed.settings || {}) } };
+        }
+      } catch (e) {}
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function addAuditLog(actor, level, detail) {
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.auditLogs.unshift({ id: 'log-' + Date.now(), time: `20 ธ.ค. 2569 ${timeStr}`, actor, level, detail });
+      if (state.auditLogs.length > 50) state.auditLogs.pop();
+    }
+
+    // ========================================================================
+    // 3. DATE, URGENCY & GOOGLE CALENDAR HELPERS
+    // ========================================================================
+    function parseDateOnly(str) {
+      if (!str) return null;
+      const [y, m, d] = str.split('-').map(Number);
+      return y && m && d ? { y, m, d } : null;
+    }
+
+    function formatDate(str, includeWeekday = false) {
+      const p = parseDateOnly(str);
+      if (!p) return state.settings.language === 'th' ? 'ยังไม่ระบุวันที่' : 'No date';
+      const yr = state.settings.era === 'BE' ? p.y + 543 : p.y;
+      const wd = new Date(Date.UTC(p.y, p.m - 1, p.d, 12, 0, 0)).getUTCDay();
+      if (state.settings.language === 'th') {
+        const prefix = includeWeekday ? `${THAI_DAYS_FULL[wd]}ที่ ` : '';
+        const mo = includeWeekday ? THAI_MONTHS_FULL[p.m - 1] : THAI_MONTHS_SHORT[p.m - 1];
+        return `${prefix}${p.d} ${mo} ${yr}`;
+      }
+      return `${p.d} ${EN_MONTHS_SHORT[p.m - 1]} ${yr}`;
+    }
+
+    function formatTime(t) {
+      if (!t) return '';
+      if (state.settings.timeFormat === '24h') return `${t} น.`;
+      const [h, m] = t.split(':').map(Number);
+      return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+    }
+
+    function diffDays(dateStr) {
+      const p = parseDateOnly(dateStr);
+      const c = parseDateOnly(CURRENT_DATE_STR);
+      if (!p || !c) return null;
+      return Math.round((Date.UTC(p.y, p.m - 1, p.d) - Date.UTC(c.y, c.m - 1, c.d)) / 86400000);
+    }
+
+    function addDays(dateStr, days) {
+      const p = parseDateOnly(dateStr);
+      const dt = new Date(Date.UTC(p.y, p.m - 1, p.d + days));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    }
+
+    function isActive(t) {
+      return t.status !== 'Completed' && t.status !== 'Cancelled';
+    }
+
+    function isOverdue(t) {
+      return t && !t.needsReview && t.deadline && isActive(t) && t.deadline < CURRENT_DATE_STR;
+    }
+
+    function buildGcalUrl({ title, date, startTime, endTime, details }) {
+      const d = (date || CURRENT_DATE_STR).replace(/-/g, '');
+      let dates = '';
+      if (startTime && endTime) {
+        dates = `${d}T${startTime.replace(':', '')}00/${d}T${endTime.replace(':', '')}00`;
+      } else {
+        dates = `${d}/${addDays(date || CURRENT_DATE_STR, 1).replace(/-/g, '')}`;
+      }
+      const q = new URLSearchParams({ action: 'TEMPLATE', text: title || 'L.E.K.A.C. Task', dates, details: details || 'จาก L.E.K.A.C.' });
+      return `https://calendar.google.com/calendar/render?${q.toString()}`;
+    }
+
+    function downloadIcs() {
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//L.E.K.A.C.//TH'];
+      state.tasks.filter(t => t.deadline && !t.needsReview && t.status !== 'Cancelled').forEach(t => {
+        const s = t.deadline.replace(/-/g, '');
+        const e = addDays(t.deadline, 1).replace(/-/g, '');
+        lines.push('BEGIN:VEVENT', `UID:${t.id}@lekac`, `DTSTART;VALUE=DATE:${s}`, `DTEND;VALUE=DATE:${e}`, `SUMMARY:[Deadline] ${t.title}`, 'END:VEVENT');
+      });
+      state.events.forEach(ev => {
+        const d = ev.date.replace(/-/g, '');
+        lines.push('BEGIN:VEVENT', `UID:${ev.id}@lekac`, `DTSTART:${d}T${ev.startTime.replace(':', '')}00`, `DTEND:${d}T${ev.endTime.replace(':', '')}00`, `SUMMARY:${ev.title}`, 'END:VEVENT');
+      });
+      lines.push('END:VCALENDAR');
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lekac-calendar-${CURRENT_DATE_STR}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์ .ics สำหรับ Google Calendar แล้ว');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-container');
+      document.getElementById('toast-message').textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+      }, 2800);
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // ========================================================================
+    // 4. MATHEMATICAL BACKGROUND ANIMATION CANVAS
+    // ========================================================================
+    let mathAnimId = null;
+    function initMathBackground() {
+      const canvas = document.getElementById('math-bg-canvas');
+      if (mathAnimId) cancelAnimationFrame(mathAnimId);
+      const ctx = canvas.getContext('2d');
+
+      if (!state.settings.mathBg || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+      window.onresize = () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      };
+
+      const symbols = ['∑', '∫', 'π', '∞', 'Δ', 'θ', '√', 'f(x)', '∂', 'λ'];
+      const particles = Array.from({ length: 22 }, (_, i) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -0.15 - Math.random() * 0.22,
+        size: 14 + Math.random() * 14,
+        sym: symbols[i % symbols.length],
+        alpha: 0.08 + Math.random() * 0.11,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      let t = 0;
+      function loop() {
+        t += 0.008;
+        ctx.clearRect(0, 0, w, h);
+        const isDark = state.settings.theme === 'dark';
+
+        // Subtle coordinate dots
+        ctx.fillStyle = isDark ? 'rgba(53, 214, 242, 0.10)' : 'rgba(21, 111, 72, 0.10)';
+        for (let gx = 64; gx < w; gx += 64) {
+          for (let gy = 64; gy < h; gy += 64) {
+            ctx.fillRect(gx - 1, gy - 1, 2, 2);
+          }
+        }
+
+        // Sine curve
+        ctx.beginPath();
+        ctx.strokeStyle = isDark ? 'rgba(40, 123, 255, 0.13)' : 'rgba(21, 111, 72, 0.09)';
+        ctx.lineWidth = 1.5;
+        for (let x = 0; x <= w; x += 14) {
+          const y = h * 0.38 + Math.sin(x * 0.004 + t) * 50 + Math.cos(x * 0.002 - t * 0.6) * 28;
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Floating math symbols
+        particles.forEach(p => {
+          p.x += p.vx + Math.sin(t + p.phase) * 0.1;
+          p.y += p.vy;
+          if (p.y < -30) { p.y = h + 30; p.x = Math.random() * w; }
+          if (p.x < -30) p.x = w + 30;
+          if (p.x > w + 30) p.x = -30;
+          ctx.font = `600 ${p.size}px "Orbitron", serif`;
+          ctx.fillStyle = isDark ? `rgba(148, 163, 184, ${p.alpha})` : `rgba(21, 111, 72, ${p.alpha * 0.85})`;
+          ctx.fillText(p.sym, p.x, p.y);
+        });
+
+        mathAnimId = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    // ========================================================================
+    // 5. THEME & NAVIGATION RENDERING
+    // ========================================================================
+    function applyTheme() {
+      const html = document.documentElement;
+      const isDark = state.settings.theme === 'dark';
+      html.classList.toggle('dark', isDark);
+      document.getElementById('theme-toggle-btn').textContent = isDark ? '☀️' : '🌙';
+      initMathBackground();
+    }
+
+    function toggleTheme() {
+      state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+      renderApp();
+    }
+
+    function switchTab(tab) {
+      ui.activeTab = tab;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNavigation() {
+      const lang = state.settings.language;
+      const activeCount = state.tasks.filter(isActive).length;
+      const projCount = state.projects.filter(p => !p.archived).length;
+      const items = [
+        { id: 'home', icon: '🏠', label: lang === 'th' ? 'หน้าหลัก' : 'Home' },
+        { id: 'tasks', icon: '✅', label: lang === 'th' ? 'งานค้าง' : 'Tasks', badge: activeCount },
+        { id: 'calendar', icon: '📅', label: lang === 'th' ? 'ปฏิทิน' : 'Calendar' },
+        { id: 'projects', icon: '📁', label: lang === 'th' ? 'โปรเจกต์' : 'Projects', badge: projCount },
+      ];
+
+      // Desktop sidebar
+      document.getElementById('desktop-nav').innerHTML = items.map(it => {
+        const active = ui.activeTab === it.id;
+        return `
+          <button onclick="switchTab('${it.id}')" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all ${
+            active
+              ? 'bg-[#156F48] text-white dark:bg-[#287BFF]/15 dark:text-[#35D6F2] dark:border dark:border-[#287BFF]/30 shadow-sm'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+          }">
+            <span class="flex items-center gap-3"><span>${it.icon}</span><span>${it.label}</span></span>
+            ${it.badge !== undefined ? `<span class="text-xs px-2 py-0.5 rounded-full font-bold ${active ? 'bg-white/20 text-white dark:bg-[#287BFF]/25 dark:text-[#35D6F2]' : 'bg-slate-200/70 dark:bg-slate-800'}">${it.badge}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      // Mobile bottom nav
+      document.getElementById('mobile-nav').innerHTML = items.map(it => {
+        const active = ui.activeTab === it.id;
+        return `
+          <button onclick="switchTab('${it.id}')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl text-[11px] font-bold transition-colors ${
+            active ? 'text-[#156F48] dark:text-[#35D6F2]' : 'text-slate-500 dark:text-slate-400'
+          }">
+            <span class="text-lg leading-none">${it.icon}</span>
+            <span>${it.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Header date & greeting
+      const greet = lang === 'th' ? 'สวัสดีตอนเช้า' : 'Good morning';
+      document.getElementById('header-date-greeting').textContent = `${greet} • ${formatDate(CURRENT_DATE_STR, true)}`;
+    }
+
+    // ========================================================================
+    // 6. BADGE HELPERS
+    // ========================================================================
+    function renderPriorityBadge(priority) {
+      const cls = {
+        Urgent: 'bg-[#FF5B67]/15 text-[#FF5B67] border-[#FF5B67]/30',
+        High: 'bg-[#FFB547]/15 text-[#FFB547] border-[#FFB547]/30',
+        Medium: 'bg-[#156F48]/10 text-[#156F48] border-[#156F48]/25 dark:bg-[#287BFF]/15 dark:text-[#60A5FA] dark:border-[#287BFF]/30',
+        Low: 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+      }[priority] || '';
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cls}">${PRIORITY_LABELS[state.settings.language][priority] || priority}</span>`;
+    }
+
+    function renderDeadlineBadge(task) {
+      if (!task.deadline) return '';
+      const d = diffDays(task.deadline);
+      let cls = 'bg-[#287BFF]/15 text-[#287BFF] dark:text-[#60A5FA] border-[#287BFF]/30';
+      let rel = '';
+      if (task.status === 'Completed') {
+        cls = 'bg-[#35C98B]/15 text-[#35C98B] border-[#35C98B]/30';
+      } else if (isOverdue(task)) {
+        cls = 'bg-[#FF5B67]/15 text-[#FF5B67] border-[#FF5B67]/35';
+        rel = ` (เกิน ${Math.abs(d)} วัน)`;
+      } else if (d !== null && d <= 3) {
+        cls = 'bg-[#FFB547]/15 text-[#FFB547] border-[#FFB547]/35';
+        rel = d === 0 ? ' (วันนี้)' : d === 1 ? ' (พรุ่งนี้)' : ` (อีก ${d} วัน)`;
+      } else if (d !== null && d <= 7) {
+        rel = ` (อีก ${d} วัน)`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cls}">⏰ ${formatDate(task.deadline)}${rel}</span>`;
+    }
+
+    // ========================================================================
+    // 7. VIEW RENDERERS (HOME, TASKS, CALENDAR, PROJECTS)
+    // ========================================================================
+    function renderApp() {
+      renderNavigation();
+      const main = document.getElementById('app-main');
+      if (ui.activeTab === 'home') main.innerHTML = renderHomeView();
+      else if (ui.activeTab === 'tasks') main.innerHTML = renderTasksView();
+      else if (ui.activeTab === 'calendar') main.innerHTML = renderCalendarView();
+      else if (ui.activeTab === 'projects') main.innerHTML = renderProjectsView();
+    }
+
+    function renderHomeView() {
+      const activeTasks = state.tasks.filter(isActive);
+      const completedTasks = state.tasks.filter(t => t.status === 'Completed');
+      const overdueTasks = state.tasks.filter(isOverdue).sort((a, b) => a.deadline.localeCompare(b.deadline));
+      const dueSoonTasks = state.tasks.filter(t => t.deadline && !t.needsReview && isActive(t) && diffDays(t.deadline) >= 0 && diffDays(t.deadline) <= 7).sort((a, b) => a.deadline.localeCompare(b.deadline));
+      const reviewTasks = state.tasks.filter(t => t.needsReview && isActive(t));
+      const rank = { Urgent: 0, High: 1, Medium: 2, Low: 3 };
+      const focusTasks = activeTasks.filter(t => !isOverdue(t) && !t.needsReview).sort((a, b) => (rank[a.priority] ?? 3) - (rank[b.priority] ?? 3));
+      const pct = state.tasks.length ? Math.round((completedTasks.length / state.tasks.length) * 100) : 0;
+      const projMap = Object.fromEntries(state.projects.map(p => [p.id, p]));
+
+      return `
+        <div class="space-y-6">
+          <!-- QUICK CAPSULE ACTIONS -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openTaskModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#156F48] hover:bg-[#115838] dark:bg-[#287BFF] dark:hover:bg-[#1E6CE8] text-white shadow-sm transition-all">
+              <span>＋</span> เพิ่มงานด่วน
+            </button>
+            <button onclick="openLineModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#06C755]/15 text-[#06C755] border border-[#06C755]/30 hover:bg-[#06C755]/25 transition-all">
+              <span>💬</span> ส่งสรุปเข้า LINE
+            </button>
+            <button onclick="downloadIcs()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white dark:bg-[#161922] border border-slate-200 dark:border-slate-700/80 hover:opacity-90 transition-all">
+              <span>📅</span> Export Google Calendar (.ics)
+            </button>
+          </div>
+
+          <!-- 2x2 KPI SUMMARY GRID -->
+          <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <div class="rounded-3xl p-4 sm:p-5 bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-slate-800 shadow-sm glow-blue">
+              <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">งานค้างทั้งหมด</div>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span class="font-orbitron text-3xl sm:text-4xl font-extrabold">${activeTasks.length}</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#156F48]/10 text-[#156F48] dark:bg-[#287BFF]/15 dark:text-[#60A5FA]">รายการ</span>
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">ไม่รวมงานที่เสร็จหรือยกเลิก</div>
+            </div>
+
+            <div class="rounded-3xl p-4 sm:p-5 bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-slate-800 shadow-sm ${overdueTasks.length > 0 ? 'glow-red' : 'glow-green'}">
+              <div class="text-xs font-semibold ${overdueTasks.length > 0 ? 'text-[#FF5B67]' : 'text-slate-500 dark:text-slate-400'}">เกินกำหนด (Overdue)</div>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span class="font-orbitron text-3xl sm:text-4xl font-extrabold ${overdueTasks.length > 0 ? 'text-[#FF5B67]' : ''}">${overdueTasks.length}</span>
+                <span class="text-xs font-bold ${overdueTasks.length > 0 ? 'text-[#FF5B67]' : 'text-[#35C98B]'}">${overdueTasks.length > 0 ? 'ต้องรีบเคลียร์' : 'ปกติ'}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">เฉพาะงานที่ยืนยันวันส่งแล้ว</div>
+            </div>
+
+            <div class="rounded-3xl p-4 sm:p-5 bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-slate-800 shadow-sm glow-orange">
+              <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">ใกล้เดดไลน์ 7 วัน</div>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span class="font-orbitron text-3xl sm:text-4xl font-extrabold text-[#FFB547]">${dueSoonTasks.length}</span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">งาน</span>
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">20–27 ธ.ค. 2569</div>
+            </div>
+
+            <div class="rounded-3xl p-4 sm:p-5 bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-slate-800 shadow-sm glow-purple">
+              <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">ทำเสร็จแล้ว & Streak</div>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span class="font-orbitron text-3xl sm:text-4xl font-extrabold text-[#35C98B]">${completedTasks.length}</span>
+                <span class="text-xs font-bold text-orange-400">🔥 ${state.settings.streak} วันติด</span>
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">สำเร็จ ${pct}% ของทั้งหมด</div>
+            </div>
+          </section>
+
+          <!-- IMPORT REVIEW CARD (9 HISTORICAL DEC 2026 ITEMS) -->
+          ${reviewTasks.length > 0 ? `
+            <section class="rounded-3xl p-5 bg-[#FFB547]/10 border border-[#FFB547]/40 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm sm:text-base font-bold text-[#D97706] dark:text-[#FFB547]">⚠️ บันทึกประวัติเดือน ธ.ค. 2569 รอยืนยันสถานะ (${reviewTasks.length} รายการ)</h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">ระบบจะไม่ถือว่าเกินกำหนดหรือเสร็จสิ้นโดยอัตโนมัติ กรุณายืนยันสถานะก่อน</p>
+                </div>
+              </div>
+              <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                ${reviewTasks.map(t => `
+                  <div class="p-3 rounded-2xl bg-white/90 dark:bg-[#161922]/90 border border-slate-200 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs sm:text-sm font-bold">${escapeHtml(t.title)}</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(t.historicalNote || t.description)}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button onclick="resolveReview('${t.id}', 'Completed')" class="px-2.5 py-1.5 rounded-xl bg-[#35C98B] text-white text-[11px] font-bold">✓ เสร็จแล้ว</button>
+                      <button onclick="resolveReview('${t.id}', 'Not Started')" class="px-2.5 py-1.5 rounded-xl bg-[#287BFF] text-white text-[11px] font-bold">ย้ายไปงานค้าง</button>
+                      <button onclick="resolveReview('${t.id}', 'Cancelled')" class="px-2.5 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-700 text-[11px] font-bold">ยกเลิก</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- PROMINENT OVERDUE & UPCOMING FOCUS -->
+          <section class="rounded-3xl p-5 sm:p-6 bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold">🚨 งานค้างสำคัญ & เดดไลน์ที่ต้องโฟกัส</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">งานเกินกำหนดจะแสดงสีแดงด้านบนสุด ตามด้วยงานสำคัญวันนี้</p>
+              </div>
+              <button onclick="switchTab('tasks')" class="text-xs font-bold text-[#156F48] dark:text-[#35D6F2] hover:underline">ดูทั้งหมด →</button>
+            </div>
+
+            ${overdueTasks.length > 0 ? `
+              <div class="space-y-2.5 mb-4">
+                ${overdueTasks.map(t => `
+                  <div class="p-4 rounded-2xl border border-[#FF5B67]/40 bg-[#FF5B67]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-sm font-bold">${escapeHtml(t.title)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FF5B67] text-white">เกิน ${Math.abs(diffDays(t.deadline))} วัน</span>
+                      </div>
+                      <div class="text-xs text-slate-600 dark:text-slate-400 mt-1">กำหนดส่ง: ${formatDate(t.deadline)} ${t.projectId && projMap[t.projectId] ? '• ' + escapeHtml(projMap[t.projectId].name) : ''}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button onclick="toggleTaskDone('${t.id}')" class="px-3 py-1.5 rounded-xl bg-[#35C98B] text-white text-xs font-bold">✓ เสร็จแล้ว</button>
+                      <button onclick="openTaskModal('${t.id}')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-[#1E222E] border border-slate-300 dark:border-slate-700 text-xs font-semibold">แก้ไข</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="space-y-2.5">
+              ${focusTasks.slice(0, 6).map(t => {
+                const proj = t.projectId ? projMap[t.projectId] : null;
+                return `
+                  <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1E222E]/70 border border-slate-200/70 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="flex items-start gap-3 min-w-0">
+                      <button onclick="toggleTaskDone('${t.id}')" class="mt-0.5 w-5 h-5 rounded-full border-2 border-slate-400 hover:border-[#35C98B] shrink-0 flex items-center justify-center text-[10px]" title="ทำเครื่องหมายว่าเสร็จ"></button>
+                      <div class="min-w-0">
+                        <button onclick="openTaskModal('${t.id}')" class="text-sm font-semibold text-left hover:underline">${escapeHtml(t.title)}</button>
+                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-2 flex-wrap">
+                          ${proj ? `<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:${proj.color}"></span>${escapeHtml(proj.name)}</span>` : ''}
+                          <span>• ${STATUS_LABELS[state.settings.language][t.status]}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap pl-8 sm:pl-0 shrink-0">
+                      ${renderDeadlineBadge(t)}
+                      ${renderPriorityBadge(t.priority)}
+                      ${t.deadline ? `<a href="${buildGcalUrl({ title: t.title, date: t.deadline, details: t.description })}" target="_blank" class="px-2 py-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs hover:bg-slate-100 dark:hover:bg-slate-800" title="เพิ่มลง Google Calendar">📅</a>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- PROJECT OVERVIEW -->
+          <section class="rounded-3xl p-5 sm:p-6 bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base sm:text-lg font-bold">📁 ภาพรวมโปรเจกต์</h2>
+              <button onclick="switchTab('projects')" class="text-xs font-bold text-[#156F48] dark:text-[#35D6F2] hover:underline">จัดการโปรเจกต์ →</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${state.projects.filter(p => !p.archived).map(p => {
+                const pTasks = state.tasks.filter(t => t.projectId === p.id && t.status !== 'Cancelled');
+                const pDone = pTasks.filter(t => t.status === 'Completed').length;
+                const pPct = pTasks.length ? Math.round((pDone / pTasks.length) * 100) : 0;
+                return `
+                  <button onclick="ui.taskFilterProject='${p.id}'; switchTab('tasks');" class="text-left p-4 rounded-2xl bg-slate-50 dark:bg-[#1E222E]/70 border border-slate-200/70 dark:border-slate-800 hover:scale-[1.01] transition-transform">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${p.color}"></span>
+                      <span class="text-sm font-bold truncate">${escapeHtml(p.name)}</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400 mt-3">
+                      <span>เหลือ ${pTasks.length - pDone} / ${pTasks.length} งาน</span>
+                      <span class="font-bold">${pPct}%</span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 mt-2 overflow-hidden">
+                      <div class="h-full rounded-full" style="width:${pPct}%; background:${p.color}"></div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderTasksView() {
+      const projMap = Object.fromEntries(state.projects.map(p => [p.id, p]));
+      const filtered = state.tasks.filter(t => {
+        if (ui.taskSearch && !t.title.toLowerCase().includes(ui.taskSearch.toLowerCase()) && !(t.description || '').toLowerCase().includes(ui.taskSearch.toLowerCase())) return false;
+        if (ui.taskFilterStatus !== 'ALL' && t.status !== ui.taskFilterStatus) return false;
+        if (ui.taskFilterPriority !== 'ALL' && t.priority !== ui.taskFilterPriority) return false;
+        if (ui.taskFilterProject !== 'ALL') {
+          if (ui.taskFilterProject === 'NONE' && t.projectId !== null) return false;
+          if (ui.taskFilterProject !== 'NONE' && t.projectId !== ui.taskFilterProject) return false;
+        }
+        return true;
+      });
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold">จัดการงานทั้งหมด (${filtered.length})</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">ค้นหา กรอง และสลับมุมมอง List / Kanban</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openTaskModal()" class="px-4 py-2 rounded-2xl text-xs font-bold bg-[#156F48] dark:bg-[#287BFF] text-white">＋ เพิ่มงาน</button>
+              <div class="inline-flex p-1 rounded-2xl bg-white dark:bg-[#161922] border border-slate-200 dark:border-slate-700">
+                <button onclick="ui.taskView='list'; renderApp();" class="px-3 py-1 rounded-xl text-xs font-bold ${ui.taskView === 'list' ? 'bg-[#156F48] dark:bg-[#287BFF] text-white' : 'text-slate-500'}">รายการ</button>
+                <button onclick="ui.taskView='kanban'; renderApp();" class="px-3 py-1 rounded-xl text-xs font-bold ${ui.taskView === 'kanban' ? 'bg-[#156F48] dark:bg-[#287BFF] text-white' : 'text-slate-500'}">Kanban</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl p-4 bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-slate-800 space-y-3">
+            <input type="text" value="${escapeHtml(ui.taskSearch)}" oninput="ui.taskSearch=this.value; renderApp();" placeholder="🔍 ค้นหาชื่องานหรือรายละเอียด..." class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-sm outline-none" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select onchange="ui.taskFilterStatus=this.value; renderApp();" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-xs outline-none">
+                <option value="ALL">ทุกสถานะ</option>
+                ${TASK_STATUSES.map(s => `<option value="${s}" ${ui.taskFilterStatus === s ? 'selected' : ''}>${STATUS_LABELS[state.settings.language][s]}</option>`).join('')}
+              </select>
+              <select onchange="ui.taskFilterPriority=this.value; renderApp();" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-xs outline-none">
+                <option value="ALL">ทุกระดับความสำคัญ</option>
+                ${TASK_PRIORITIES.map(p => `<option value="${p}" ${ui.taskFilterPriority === p ? 'selected' : ''}>${PRIORITY_LABELS[state.settings.language][p]}</option>`).join('')}
+              </select>
+              <select onchange="ui.taskFilterProject=this.value; renderApp();" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-xs outline-none">
+                <option value="ALL">ทุกโปรเจกต์</option>
+                <option value="NONE" ${ui.taskFilterProject === 'NONE' ? 'selected' : ''}>ไม่ระบุโปรเจกต์</option>
+                ${state.projects.map(p => `<option value="${p.id}" ${ui.taskFilterProject === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          ${ui.taskView === 'list' ? `
+            <div class="rounded-3xl bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-slate-800 overflow-hidden divide-y divide-slate-200/60 dark:divide-slate-800">
+              ${filtered.length === 0 ? `<div class="p-8 text-center text-sm text-slate-500">ไม่พบงานที่ตรงกับเงื่อนไข</div>` : filtered.map(t => {
+                const done = t.status === 'Completed';
+                const proj = t.projectId ? projMap[t.projectId] : null;
+                return `
+                  <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/30">
+                    <div class="flex items-start gap-3 min-w-0">
+                      <button onclick="toggleTaskDone('${t.id}')" class="mt-0.5 w-5 h-5 rounded-full border-2 ${done ? 'bg-[#35C98B] border-[#35C98B] text-white' : 'border-slate-400'} shrink-0 flex items-center justify-center text-[11px] font-bold">${done ? '✓' : ''}</button>
+                      <div class="min-w-0">
+                        <button onclick="openTaskModal('${t.id}')" class="text-sm font-semibold text-left hover:underline ${done ? 'line-through opacity-50' : ''}">${escapeHtml(t.title)}</button>
+                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-2 flex-wrap">
+                          ${proj ? `<span>${escapeHtml(proj.name)}</span>` : ''}
+                          <span>• ${STATUS_LABELS[state.settings.language][t.status]}</span>
+                          ${t.needsReview ? `<span class="text-[#FFB547] font-bold">• รอตรวจสอบ</span>` : ''}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap pl-8 sm:pl-0 shrink-0">
+                      ${renderDeadlineBadge(t)}
+                      ${renderPriorityBadge(t.priority)}
+                      <button onclick="openTaskModal('${t.id}')" class="px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">แก้ไข</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${TASK_STATUSES.map(st => {
+                const colTasks = filtered.filter(t => t.status === st);
+                return `
+                  <div class="rounded-3xl p-4 bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="text-sm font-bold">${STATUS_LABELS[state.settings.language][st]}</span>
+                      <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">${colTasks.length}</span>
+                    </div>
+                    <div class="space-y-2.5">
+                      ${colTasks.map(t => `
+                        <button onclick="openTaskModal('${t.id}')" class="w-full text-left p-3 rounded-2xl bg-slate-50 dark:bg-[#1E222E] border border-slate-200/70 dark:border-slate-700/80 hover:border-[#287BFF]">
+                          <div class="text-xs sm:text-sm font-bold">${escapeHtml(t.title)}</div>
+                          <div class="mt-2 flex items-center gap-1.5 flex-wrap">${renderPriorityBadge(t.priority)}${renderDeadlineBadge(t)}</div>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderCalendarView() {
+      const firstDay = new Date(Date.UTC(ui.calYear, ui.calMonth - 1, 1, 12, 0, 0)).getUTCDay();
+      const daysInMonth = new Date(Date.UTC(ui.calYear, ui.calMonth, 0, 12, 0, 0)).getUTCDate();
+      const cells = [];
+      for (let i = 0; i < firstDay; i++) cells.push(null);
+      for (let d = 1; d <= daysInMonth; d++) cells.push(`${ui.calYear}-${String(ui.calMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+      while (cells.length % 7 !== 0) cells.push(null);
+
+      const yrDisplay = state.settings.era === 'BE' ? ui.calYear + 543 : ui.calYear;
+      const monthTitle = `${THAI_MONTHS_FULL[ui.calMonth - 1]} ${yrDisplay}`;
+
+      const selEvents = state.events.filter(e => e.date === ui.calSelectedDate);
+      const selTasks = state.tasks.filter(t => t.deadline === ui.calSelectedDate && !t.needsReview && t.status !== 'Cancelled');
+      const selRems = state.reminders.filter(r => r.date === ui.calSelectedDate && !r.dismissed);
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold">ปฏิทินรายเดือน & Google Calendar</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">คลิกวันที่เพื่อดูตาราง หรือ Export .ics เข้า Google Calendar</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="downloadIcs()" class="px-3.5 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161922] text-xs font-bold">📥 Export .ics</button>
+              <button onclick="openEventModal()" class="px-3.5 py-2 rounded-2xl bg-[#156F48] dark:bg-[#287BFF] text-white text-xs font-bold">＋ เพิ่มนัดหมาย</button>
+            </div>
+          </div>
+
+          <div class="rounded-3xl p-4 bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-slate-800 flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <button onclick="changeMonth(-1)" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">◀</button>
+              <button onclick="ui.calYear=2026; ui.calMonth=12; ui.calSelectedDate=CURRENT_DATE_STR; renderApp();" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">วันนี้</button>
+              <button onclick="changeMonth(1)" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">▶</button>
+              <span class="text-sm sm:text-base font-bold ml-2">${monthTitle}</span>
+            </div>
+            <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-[#0D0F14]">
+              <button onclick="ui.calMode='monthly'; renderApp();" class="px-3 py-1 rounded-xl text-xs font-bold ${ui.calMode === 'monthly' ? 'bg-[#156F48] dark:bg-[#287BFF] text-white' : 'text-slate-500'}">รายเดือน</button>
+              <button onclick="ui.calMode='daily'; renderApp();" class="px-3 py-1 rounded-xl text-xs font-bold ${ui.calMode === 'daily' ? 'bg-[#156F48] dark:bg-[#287BFF] text-white' : 'text-slate-500'}">รายวัน</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 ${ui.calMode === 'monthly' ? 'lg:grid-cols-12' : ''} gap-5">
+            ${ui.calMode === 'monthly' ? `
+              <div class="lg:col-span-8 rounded-3xl p-4 bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-slate-800">
+                <div class="grid grid-cols-7 gap-1 mb-2 text-center">
+                  ${THAI_DAYS_SHORT.map(d => `<div class="text-xs font-bold text-slate-500 py-1">${d}</div>`).join('')}
+                </div>
+                <div class="grid grid-cols-7 gap-1.5">
+                  ${cells.map(dayStr => {
+                    if (!dayStr) return `<div class="h-14 sm:h-16 rounded-2xl opacity-20"></div>`;
+                    const num = Number(dayStr.split('-')[2]);
+                    const isToday = dayStr === CURRENT_DATE_STR;
+                    const isSel = dayStr === ui.calSelectedDate;
+                    const hasTask = state.tasks.some(t => t.deadline === dayStr && !t.needsReview && t.status !== 'Cancelled');
+                    const hasEvt = state.events.some(e => e.date === dayStr);
+                    const hasRem = state.reminders.some(r => r.date === dayStr && !r.dismissed);
+                    return `
+                      <button onclick="ui.calSelectedDate='${dayStr}'; renderApp();" class="h-14 sm:h-16 p-1.5 rounded-2xl border text-left flex flex-col justify-between transition-all ${
+                        isSel ? 'border-[#156F48] dark:border-[#35D6F2] bg-[#156F48]/10 dark:bg-[#287BFF]/15' : 'border-slate-200/70 dark:border-slate-800 bg-slate-50/70 dark:bg-[#1E222E]/60'
+                      }">
+                        <span class="text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center ${isToday ? 'bg-[#156F48] dark:bg-[#287BFF] text-white' : ''}">${num}</span>
+                        <div class="flex gap-1">
+                          ${hasTask ? `<span class="w-2 h-2 rounded-full bg-[#FF5B67]"></span>` : ''}
+                          ${hasEvt ? `<span class="w-2 h-2 rounded-full bg-[#287BFF]"></span>` : ''}
+                          ${hasRem ? `<span class="w-2 h-2 rounded-full bg-[#FFB547]"></span>` : ''}
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                <div class="flex items-center gap-4 text-[11px] text-slate-500 mt-3 px-1">
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#FF5B67]"></span> เดดไลน์</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#287BFF]"></span> นัดหมาย</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#FFB547]"></span> แจ้งเตือน</span>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="${ui.calMode === 'monthly' ? 'lg:col-span-4' : ''} rounded-3xl p-5 bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-slate-800 space-y-4">
+              <div>
+                <div class="text-sm font-bold">${formatDate(ui.calSelectedDate, true)}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">รายการประจำวันที่เลือก</div>
+              </div>
+
+              <div>
+                <div class="text-[11px] font-bold uppercase text-slate-500 mb-2">นัดหมาย (Events)</div>
+                ${selEvents.length === 0 ? `<p class="text-xs text-slate-400">ไม่มีนัดหมาย</p>` : selEvents.map(e => `
+                  <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#1E222E] border border-slate-200/70 dark:border-slate-700 mb-2 flex items-start justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-bold">${escapeHtml(e.title)}</div>
+                      <div class="text-[11px] text-slate-500">${formatTime(e.startTime)} – ${formatTime(e.endTime)}</div>
+                    </div>
+                    <div class="flex gap-1.5 shrink-0">
+                      <a href="${buildGcalUrl(e)}" target="_blank" class="text-xs text-[#287BFF]" title="เพิ่มลง Google Calendar">📅</a>
+                      <button onclick="deleteEvent('${e.id}')" class="text-xs text-[#FF5B67]">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div>
+                <div class="text-[11px] font-bold uppercase text-slate-500 mb-2">เดดไลน์งาน (Deadlines)</div>
+                ${selTasks.length === 0 ? `<p class="text-xs text-slate-400">ไม่มีงานครบกำหนด</p>` : selTasks.map(t => `
+                  <div class="p-3 rounded-2xl bg-[#FF5B67]/10 border border-[#FF5B67]/30 mb-2 flex items-center justify-between gap-2">
+                    <button onclick="openTaskModal('${t.id}')" class="text-xs font-bold text-left hover:underline">${escapeHtml(t.title)}</button>
+                    <a href="${buildGcalUrl({ title: '[Deadline] ' + t.title, date: t.deadline, details: t.description })}" target="_blank" class="text-xs">📅</a>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div>
+                <div class="text-[11px] font-bold uppercase text-slate-500 mb-2">แจ้งเตือน (Reminders)</div>
+                ${selRems.length === 0 ? `<p class="text-xs text-slate-400">ไม่มีแจ้งเตือน</p>` : selRems.map(r => `
+                  <div class="p-3 rounded-2xl bg-[#FFB547]/10 border border-[#FFB547]/30 mb-2 flex items-center justify-between gap-2">
+                    <div class="text-xs font-semibold">${escapeHtml(r.title)} (${formatTime(r.time)})</div>
+                    <button onclick="dismissReminder('${r.id}')" class="text-[11px] font-bold text-[#35C98B]">รับทราบ</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProjectsView() {
+      const list = state.projects.filter(p => ui.showArchivedProjects ? true : !p.archived);
+      return `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="text-xl font-bold">โปรเจกต์ทั้งหมด (${list.length})</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">การลบโปรเจกต์จะไม่ลบงานภายใน (ระบบจะยกเลิกการเชื่อมโยงแทน)</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="ui.showArchivedProjects=!ui.showArchivedProjects; renderApp();" class="px-3 py-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#161922] text-xs font-semibold">
+                ${ui.showArchivedProjects ? 'ซ่อนที่เก็บถาวร' : 'แสดงที่เก็บถาวร'}
+              </button>
+              <button onclick="openProjectModal()" class="px-4 py-2 rounded-2xl bg-[#156F48] dark:bg-[#287BFF] text-white text-xs font-bold">＋ สร้างโปรเจกต์</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${list.map(p => {
+              const pTasks = state.tasks.filter(t => t.projectId === p.id && t.status !== 'Cancelled');
+              const pDone = pTasks.filter(t => t.status === 'Completed').length;
+              const pct = pTasks.length ? Math.round((pDone / pTasks.length) * 100) : 0;
+              return `
+                <div class="rounded-3xl p-5 bg-white dark:bg-[#161922] border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full" style="background:${p.color}"></span>
+                        <h3 class="text-base font-bold">${escapeHtml(p.name)}</h3>
+                      </div>
+                      <div class="flex gap-1.5 text-xs">
+                        <button onclick="openProjectModal('${p.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" title="แก้ไข">✏️</button>
+                        <button onclick="toggleArchiveProject('${p.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" title="เก็บถาวร">📦</button>
+                        <button onclick="deleteProject('${p.id}')" class="p-1.5 rounded-lg hover:bg-red-500/10 text-[#FF5B67]" title="ลบโปรเจกต์">🗑️</button>
+                      </div>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">${escapeHtml(p.description)}</p>
+                  </div>
+                  <div class="mt-4">
+                    <div class="flex justify-between text-xs text-slate-500">
+                      <span>เสร็จ ${pDone} / ${pTasks.length} งาน</span>
+                      <span class="font-bold">${pct}%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 mt-1.5 overflow-hidden">
+                      <div class="h-full rounded-full" style="width:${pct}%; background:${p.color}"></div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ========================================================================
+    // 8. ACTIONS (CRUD)
+    // ========================================================================
+    function resolveReview(taskId, newStatus) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.status = newStatus;
+      t.needsReview = false;
+      addAuditLog('Owner', 'USER', `ยืนยันรายการประวัติ "${t.title}" เป็น ${newStatus}`);
+      saveState();
+      renderApp();
+      showToast('ยืนยันสถานะรายการแล้ว');
+    }
+
+    function toggleTaskDone(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      t.status = t.status === 'Completed' ? 'Not Started' : 'Completed';
+      t.needsReview = false;
+      saveState();
+      renderApp();
+      showToast(t.status === 'Completed' ? 'ทำเครื่องหมายเสร็จสิ้นแล้ว!' : 'เปลี่ยนเป็นยังไม่เริ่ม');
+    }
+
+    function changeMonth(delta) {
+      ui.calMonth += delta;
+      if (ui.calMonth < 1) { ui.calMonth = 12; ui.calYear--; }
+      if (ui.calMonth > 12) { ui.calMonth = 1; ui.calYear++; }
+      renderApp();
+    }
+
+    function deleteEvent(id) {
+      state.events = state.events.filter(e => e.id !== id);
+      saveState();
+      renderApp();
+      showToast('ยกเลิกนัดหมายแล้ว');
+    }
+
+    function dismissReminder(id) {
+      const r = state.reminders.find(x => x.id === id);
+      if (r) r.dismissed = true;
+      saveState();
+      renderApp();
+    }
+
+    function toggleArchiveProject(id) {
+      const p = state.projects.find(x => x.id === id);
+      if (p) p.archived = !p.archived;
+      saveState();
+      renderApp();
+      showToast('อัปเดตสถานะโปรเจกต์แล้ว');
+    }
+
+    function deleteProject(id) {
+      const p = state.projects.find(x => x.id === id);
+      if (!p) return;
+      state.tasks.forEach(t => { if (t.projectId === id) t.projectId = null; });
+      state.projects = state.projects.filter(x => x.id !== id);
+      addAuditLog('Owner', 'USER', `ลบโปรเจกต์ "${p.name}" (เก็บงานทั้งหมดไว้ครบ)`);
+      saveState();
+      renderApp();
+      showToast('ลบโปรเจกต์แล้ว (งานภายในไม่ถูกลบ)');
+    }
+
+    // ========================================================================
+    // 9. MODALS: TASK, PROJECT, EVENT, LINE SUMMARY, AI DRAWER, SETTINGS
+    // ========================================================================
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    function openTaskModal(taskId = null) {
+      const t = taskId ? state.tasks.find(x => x.id === taskId) : null;
+      const isEdit = !!t;
+      const checklist = t ? (t.checklist || []) : [];
+
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <form onsubmit="submitTaskForm(event, '${taskId || ''}')" class="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#161922] border border-slate-200 dark:border-slate-700 p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold">${isEdit ? 'แก้ไขรายละเอียดงาน' : 'เพิ่มงานใหม่'}</h3>
+              <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-200">✕</button>
+            </div>
+            <input id="f-title" type="text" required value="${escapeHtml(t?.title || '')}" placeholder="ชื่องานที่ต้องทำ..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-sm font-semibold outline-none" />
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-500 mb-1">สถานะ</label>
+                <select id="f-status" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-xs outline-none">
+                  ${TASK_STATUSES.map(s => `<option value="${s}" ${(t?.status || 'Not Started') === s ? 'selected' : ''}>${STATUS_LABELS[state.settings.language][s]}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 mb-1">ความสำคัญ</label>
+                <select id="f-priority" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-xs outline-none">
+                  ${TASK_PRIORITIES.map(p => `<option value="${p}" ${(t?.priority || 'High') === p ? 'selected' : ''}>${PRIORITY_LABELS[state.settings.language][p]}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-500 mb-1">กำหนดส่ง (ไม่บังคับ)</label>
+                <input id="f-deadline" type="date" value="${t?.deadline || ''}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-xs outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 mb-1">โปรเจกต์</label>
+                <select id="f-project" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-xs outline-none">
+                  <option value="">ไม่ระบุโปรเจกต์</option>
+                  ${state.projects.filter(p => !p.archived).map(p => `<option value="${p.id}" ${t?.projectId === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <textarea id="f-desc" rows="2" placeholder="รายละเอียดเพิ่มเติม..." class="w-full p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-xs outline-none">${escapeHtml(t?.description || '')}</textarea>
+            <div class="flex items-center justify-between pt-2">
+              ${isEdit ? `<button type="button" onclick="deleteTaskById('${t.id}')" class="text-xs font-bold text-[#FF5B67]">ลบงานนี้</button>` : '<span></span>'}
+              <div class="flex gap-2">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold">ยกเลิก</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#156F48] dark:bg-[#287BFF] text-white text-xs font-bold">บันทึก</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function submitTaskForm(e, taskId) {
+      e.preventDefault();
+      const title = document.getElementById('f-title').value.trim();
+      if (!title) return;
+      const data = {
+        title,
+        status: document.getElementById('f-status').value,
+        priority: document.getElementById('f-priority').value,
+        deadline: document.getElementById('f-deadline').value || null,
+        projectId: document.getElementById('f-project').value || null,
+        description: document.getElementById('f-desc').value.trim(),
+        needsReview: false
+      };
+      if (taskId) {
+        const idx = state.tasks.findIndex(x => x.id === taskId);
+        if (idx !== -1) state.tasks[idx] = { ...state.tasks[idx], ...data };
+        showToast('บันทึกการแก้ไขแล้ว');
+      } else {
+        state.tasks.unshift({ id: 'task-' + Date.now(), checklist: [], estimatedDuration: '', historicalNote: '', ...data });
+        addAuditLog('Owner', 'USER', `สร้างงานใหม่ "${title}"`);
+        showToast('เพิ่มงานใหม่แล้ว');
+      }
+      saveState();
+      closeModal();
+      renderApp();
+    }
+
+    function deleteTaskById(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('ลบงานเรียบร้อยแล้ว');
+    }
+
+    function openProjectModal(projId = null) {
+      const p = projId ? state.projects.find(x => x.id === projId) : null;
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <form onsubmit="submitProjectForm(event, '${projId || ''}')" class="w-full max-w-md rounded-3xl bg-white dark:bg-[#161922] border border-slate-200 dark:border-slate-700 p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold">${p ? 'แก้ไขโปรเจกต์' : 'สร้างโปรเจกต์ใหม่'}</h3>
+              <button type="button" onclick="closeModal()">✕</button>
+            </div>
+            <input id="p-name" type="text" required value="${escapeHtml(p?.name || '')}" placeholder="ชื่อโปรเจกต์..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-sm outline-none" />
+            <textarea id="p-desc" rows="2" placeholder="คำอธิบาย..." class="w-full p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-xs outline-none">${escapeHtml(p?.description || '')}</textarea>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">ยกเลิก</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#156F48] dark:bg-[#287BFF] text-white text-xs font-bold">บันทึก</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function submitProjectForm(e, projId) {
+      e.preventDefault();
+      const name = document.getElementById('p-name').value.trim();
+      const description = document.getElementById('p-desc').value.trim();
+      if (!name) return;
+      if (projId) {
+        const p = state.projects.find(x => x.id === projId);
+        if (p) { p.name = name; p.description = description; }
+      } else {
+        state.projects.push({ id: 'proj-' + Date.now(), name, description, color: '#287BFF', archived: false });
+      }
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('บันทึกโปรเจกต์แล้ว');
+    }
+
+    function openEventModal() {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <form onsubmit="submitEventForm(event)" class="w-full max-w-md rounded-3xl bg-white dark:bg-[#161922] border border-slate-200 dark:border-slate-700 p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold">เพิ่มนัดหมาย (Event)</h3>
+              <button type="button" onclick="closeModal()">✕</button>
+            </div>
+            <input id="e-title" type="text" required placeholder="ชื่อนัดหมาย..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-sm outline-none" />
+            <input id="e-date" type="date" required value="${ui.calSelectedDate}" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-xs outline-none" />
+            <div class="grid grid-cols-2 gap-3">
+              <input id="e-start" type="time" required value="10:00" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-xs outline-none" />
+              <input id="e-end" type="time" required value="11:00" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-xs outline-none" />
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">ยกเลิก</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#156F48] dark:bg-[#287BFF] text-white text-xs font-bold">บันทึก</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function submitEventForm(e) {
+      e.preventDefault();
+      state.events.push({
+        id: 'evt-' + Date.now(),
+        title: document.getElementById('e-title').value.trim(),
+        date: document.getElementById('e-date').value,
+        startTime: document.getElementById('e-start').value,
+        endTime: document.getElementById('e-end').value,
+        notes: ''
+      });
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('เพิ่มนัดหมายแล้ว');
+    }
+
+    // LINE WEEKLY SUMMARY MODAL
+    function buildLineSummaryText() {
+      const overdue = state.tasks.filter(isOverdue);
+      const dueSoon = state.tasks.filter(t => t.deadline && !t.needsReview && isActive(t) && diffDays(t.deadline) >= 0 && diffDays(t.deadline) <= 7);
+      const pending = state.tasks.filter(t => isActive(t) && !isOverdue(t) && !t.needsReview).slice(0, 5);
+      const doneCount = state.tasks.filter(t => t.status === 'Completed').length;
+      const pct = state.tasks.length ? Math.round((doneCount / state.tasks.length) * 100) : 0;
+
+      const lines = ['📌 สรุปงานสัปดาห์นี้ (20–26 ธ.ค. 2569)', 'จากผู้ช่วยส่วนตัว L.E.K.A.C.', ''];
+      lines.push(`🔴 งานเกินกำหนด (${overdue.length} รายการ):`);
+      if (overdue.length === 0) lines.push('  • ไม่มีงานเกินกำหนด 🎉');
+      else overdue.forEach(t => lines.push(`  • ${t.title} (${formatDate(t.deadline)})`));
+      lines.push('');
+      lines.push(`🟠 ใกล้เดดไลน์สัปดาห์นี้ (${dueSoon.length} รายการ):`);
+      if (dueSoon.length === 0) lines.push('  • ยังไม่มีงานที่กำหนดวันส่งในสัปดาห์นี้');
+      else dueSoon.forEach(t => lines.push(`  • ${t.title} (${formatDate(t.deadline)})`));
+      lines.push('');
+      lines.push('📋 งานค้างสำคัญที่ต้องโฟกัส:');
+      pending.forEach((t, i) => lines.push(`  ${i + 1}. ${t.title}`));
+      lines.push('');
+      lines.push(`📊 ความคืบหน้าภาพรวม: ทำเสร็จแล้ว ${doneCount}/${state.tasks.length} งาน (${pct}%)`);
+      return lines.join('\n');
+    }
+
+    function openLineModal() {
+      const text = buildLineSummaryText();
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-[#161922] border border-slate-200 dark:border-slate-700 p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">💬</span>
+                <div>
+                  <h3 class="text-base font-bold">ส่งสรุปงานสัปดาห์นี้เข้า LINE</h3>
+                  <p class="text-xs text-slate-500">20–26 ธันวาคม 2569</p>
+                </div>
+              </div>
+              <button onclick="closeModal()">✕</button>
+            </div>
+            <textarea id="line-msg-box" rows="11" class="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-xs leading-relaxed outline-none">${escapeHtml(text)}</textarea>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button onclick="shareToLineNow()" class="flex-1 px-4 py-3 rounded-2xl bg-[#06C755] hover:bg-[#05B34C] text-white text-xs font-bold shadow-md">📤 เปิดแชร์เข้า LINE ทันที</button>
+              <button onclick="copyLineMsg()" class="px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-bold">📋 คัดลอกข้อความ</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function shareToLineNow() {
+      const msg = document.getElementById('line-msg-box').value;
+      window.open(`https://line.me/R/share?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function copyLineMsg() {
+      const msg = document.getElementById('line-msg-box').value;
+      copyTextFallback(msg);
+      showToast('คัดลอกข้อความสำหรับ LINE แล้ว!');
+    }
+
+    // AI ASSISTANT DRAWER (3 PERMISSION LEVELS)
+    function openAiDrawer() {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
+          <div class="w-full max-w-md h-full bg-white dark:bg-[#161922] border-l border-slate-200 dark:border-slate-800 flex flex-col">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="font-orbitron font-bold text-sm">✨ L.E.K.A.C. AI</div>
+                <div class="text-[11px] text-slate-500">ระบบควบคุมสิทธิ์ 3 ระดับ (L1 / L2 / L3)</div>
+              </div>
+              <button onclick="closeModal()" class="p-1.5">✕</button>
+            </div>
+            <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex gap-2 overflow-x-auto">
+              <button onclick="sendAiPrompt('สรุปงานค้างทั้งหมด')" class="px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-semibold whitespace-nowrap">สรุปงานค้าง</button>
+              <button onclick="sendAiPrompt('เพิ่มงาน ส่งรายงานฟิสิกส์')" class="px-3 py-1 rounded-full border border-slate-200 dark:border-slate-700 text-xs font-semibold whitespace-nowrap">+ เพิ่มงาน (L2)</button>
+              <button onclick="sendAiPrompt('ลบงาน')" class="px-3 py-1 rounded-full border border-[#FF5B67]/40 text-[#FF5B67] text-xs font-semibold whitespace-nowrap">ลบงาน (L3)</button>
+            </div>
+            <div id="ai-chat-body" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+            <form onsubmit="handleAiSubmit(event)" class="p-3 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+              <input id="ai-input" type="text" placeholder="พิมพ์คำสั่ง เช่น เพิ่มงาน อ่านหนังสือ..." class="flex-1 px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-sm outline-none" />
+              <button type="submit" class="px-4 py-2 rounded-2xl bg-[#156F48] dark:bg-[#287BFF] text-white text-xs font-bold">ส่ง</button>
+            </form>
+          </div>
+        </div>
+      `;
+      renderAiMessages();
+    }
+
+    function renderAiMessages() {
+      const box = document.getElementById('ai-chat-body');
+      if (!box) return;
+      box.innerHTML = ui.aiMessages.map(m => `
+        <div class="flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}">
+          <div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm whitespace-pre-wrap ${
+            m.role === 'user' ? 'bg-[#156F48] dark:bg-[#287BFF] text-white' : 'bg-slate-100 dark:bg-[#1E222E] border border-slate-200 dark:border-slate-700'
+          }">${escapeHtml(m.text)}</div>
+          ${m.action && m.action.status === 'pending' ? `
+            <div class="mt-2 w-full rounded-2xl p-3 border ${m.action.level === 3 ? 'bg-[#FF5B67]/10 border-[#FF5B67]/40' : 'bg-[#FFB547]/10 border-[#FFB547]/40'}">
+              <div class="text-xs font-bold">${m.action.level === 3 ? '🛑 สิทธิ์ระดับ 3 (ต้องอนุมัติ)' : '⚠️ สิทธิ์ระดับ 2 (ยืนยันก่อนทำ)'}</div>
+              <div class="text-xs mt-1">${escapeHtml(m.action.label)}</div>
+              <div class="flex gap-2 mt-2.5">
+                <button onclick="resolveAiAction('${m.id}', true)" class="px-3 py-1 rounded-xl ${m.action.level === 3 ? 'bg-[#FF5B67]' : 'bg-[#287BFF]'} text-white text-xs font-bold">ยืนยัน</button>
+                <button onclick="resolveAiAction('${m.id}', false)" class="px-3 py-1 rounded-xl border border-slate-300 dark:border-slate-600 text-xs">ยกเลิก</button>
+              </div>
+            </div>
+          ` : m.action ? `<div class="mt-1 text-[11px] font-bold text-[#35C98B]">${m.action.status === 'approved' ? '✓ ดำเนินการแล้ว' : '✕ ยกเลิกแล้ว'}</div>` : ''}
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function handleAiSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('ai-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = '';
+      sendAiPrompt(val);
+    }
+
+    function sendAiPrompt(text) {
+      ui.aiMessages.push({ id: 'u-' + Date.now(), role: 'user', text });
+      const lower = text.toLowerCase();
+      if (lower.includes('ลบงาน')) {
+        const target = state.tasks[0];
+        ui.aiMessages.push({
+          id: 'a-' + Date.now(),
+          role: 'ai',
+          text: 'คำขอนี้เป็นการลบข้อมูลสำคัญ กรุณากดอนุมัติก่อนดำเนินการครับ',
+          action: { level: 3, type: 'DELETE', taskId: target?.id, label: `ลบงาน: "${target?.title || ''}"`, status: 'pending' }
+        });
+      } else if (lower.includes('เพิ่มงาน') || lower.includes('สร้างงาน')) {
+        const title = text.replace(/เพิ่มงาน|สร้างงาน/g, '').trim() || 'งานใหม่จาก L.E.K.A.C. AI';
+        ui.aiMessages.push({
+          id: 'a-' + Date.now(),
+          role: 'ai',
+          text: 'ผมเตรียมสร้างงานใหม่ให้แล้วครับ กรุณากดยืนยันเพื่อบันทึก',
+          action: { level: 2, type: 'CREATE', title, label: `สร้างงานใหม่: "${title}"`, status: 'pending' }
+        });
+      } else {
+        const active = state.tasks.filter(isActive).length;
+        const overdue = state.tasks.filter(isOverdue).length;
+        const review = state.tasks.filter(t => t.needsReview && isActive(t)).length;
+        ui.aiMessages.push({
+          id: 'a-' + Date.now(),
+          role: 'ai',
+          text: `📊 สรุปสถานะ (Level 1 อัตโนมัติ):\n• งานค้างทั้งหมด: ${active} รายการ\n• เกินกำหนด: ${overdue} รายการ\n• บันทึกประวัติรอตรวจสอบ: ${review} รายการ\n\nแนะนำให้เริ่มจากตรวจสอบรายการประวัติและตั้งเดดไลน์ให้กับงานพอร์ตโฟลิโอครับ`
+        });
+      }
+      renderAiMessages();
+    }
+
+    function resolveAiAction(msgId, approved) {
+      const m = ui.aiMessages.find(x => x.id === msgId);
+      if (!m || !m.action) return;
+      m.action.status = approved ? 'approved' : 'rejected';
+      if (approved) {
+        if (m.action.type === 'CREATE') {
+          state.tasks.unshift({ id: 'task-' + Date.now(), title: m.action.title, description: '', status: 'Not Started', priority: 'High', deadline: null, projectId: null, checklist: [], needsReview: false, historicalNote: '' });
+          addAuditLog('AI (Confirmed)', 'L2', `สร้างงาน "${m.action.title}"`);
+          saveState();
+          renderApp();
+          showToast('สร้างงานใหม่จาก AI แล้ว');
+        } else if (m.action.type === 'DELETE' && m.action.taskId) {
+          state.tasks = state.tasks.filter(x => x.id !== m.action.taskId);
+          addAuditLog('AI (Approved)', 'L3', `ลบงานตามคำขอ`);
+          saveState();
+          renderApp();
+          showToast('ลบงานเรียบร้อยแล้ว');
+        }
+      }
+      renderAiMessages();
+    }
+
+    // SETTINGS MODAL
+    function openSettingsModal() {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div class="w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#161922] border border-slate-200 dark:border-slate-700 p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold">⚙️ ตั้งค่า L.E.K.A.C.</h3>
+              <button onclick="closeModal()">✕</button>
+            </div>
+
+            <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-[#1E222E] border border-slate-200 dark:border-slate-700">
+              <div>
+                <div class="text-xs font-bold">∑ แอนิเมชันพื้นหลังคณิตศาสตร์</div>
+                <div class="text-[11px] text-slate-500">สัญลักษณ์ ∑ ∫ π ∞ และเส้นโค้งสมการ</div>
+              </div>
+              <button onclick="state.settings.mathBg=!state.settings.mathBg; saveState(); applyTheme(); openSettingsModal();" class="px-3 py-1 rounded-full text-xs font-bold ${state.settings.mathBg ? 'bg-[#35C98B] text-white' : 'bg-slate-200 dark:bg-slate-700'}">
+                ${state.settings.mathBg ? 'เปิดอยู่' : 'ปิดอยู่'}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs text-slate-500 mb-1">ธีมสี</label>
+                <select onchange="state.settings.theme=this.value; saveState(); applyTheme(); renderApp();" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-xs">
+                  <option value="dark" ${state.settings.theme === 'dark' ? 'selected' : ''}>โหมดมืด (Dark Slate)</option>
+                  <option value="light" ${state.settings.theme === 'light' ? 'selected' : ''}>โหมดสว่าง (Emerald White)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-500 mb-1">ปีปฏิทิน</label>
+                <select onchange="state.settings.era=this.value; saveState(); renderApp();" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0D0F14] text-xs">
+                  <option value="BE" ${state.settings.era === 'BE' ? 'selected' : ''}>พ.ศ. (2569)</option>
+                  <option value="CE" ${state.settings.era === 'CE' ? 'selected' : ''}>ค.ศ. (2026)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold mb-2">Audit Logs ล่าสุด (${state.auditLogs.length})</div>
+              <div class="max-h-36 overflow-y-auto space-y-1.5">
+                ${state.auditLogs.slice(0, 8).map(l => `
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-[#0D0F14] text-[11px] border border-slate-200/70 dark:border-slate-800">
+                    <span class="font-bold text-[#287BFF]">[${l.level}] ${escapeHtml(l.actor)}</span> • ${escapeHtml(l.detail)}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-2">
+              <button onclick="exportJsonBackup()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold">📥 สำรองข้อมูล (JSON)</button>
+              <button onclick="resetAllData()" class="px-3.5 py-2 rounded-xl border border-[#FF5B67]/40 text-[#FF5B67] text-xs font-bold">รีเซ็ตข้อมูลเริ่มต้น</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lekac-backup-${CURRENT_DATE_STR}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์สำรองข้อมูลแล้ว');
+    }
+
+    function resetAllData() {
+      state = getDefaultState();
+      saveState();
+      closeModal();
+      applyTheme();
+      renderApp();
+      showToast('รีเซ็ตข้อมูลเริ่มต้นเรียบร้อยแล้ว');
+    }
+
+    // ========================================================================
+    // 10. BOOTSTRAP ON LOAD
+    // ========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      renderApp();
+    });
+  </script>
+</body>
+</html>

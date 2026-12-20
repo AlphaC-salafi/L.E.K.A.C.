@@ -1,0 +1,17 @@
+{
+  "name": "L.E.K.A.C. — Personal AI Assistant",
+  "short_name": "L.E.K.A.C.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080D18",
+  "theme_color": "#080D18",
+  "icons": [
+    {
+      "src": "icon.jpg",
+      "sizes": "192x192 512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
